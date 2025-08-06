@@ -1,0 +1,23 @@
+core:module("CoreElementUnitSequence")
+core:import("CoreMissionScriptElement")
+core:import("CoreCode")
+core:import("CoreUnit")
+ElementUnitSequence = ElementUnitSequence or class(CoreMissionScriptElement.MissionScriptElement)
+
+function ElementUnitSequence:init(...)
+	ElementUnitSequence.super.init(self, ...)
+	self._unit = CoreUnit.safe_spawn_unit("core/units/run_sequence_dummy/run_sequence_dummy", self._values.position)
+	managers.worlddefinition:add_trigger_sequence(self._unit, self._values.trigger_list)
+end
+
+function ElementUnitSequence:client_on_executed(...)
+	self:on_executed(...)
+end
+
+function ElementUnitSequence:on_executed(instigator)
+	if not self._values.enabled then
+		return
+	end
+	self._unit:damage():run_sequence_simple("run_sequence")
+	ElementUnitSequence.super.on_executed(self, instigator)
+end
